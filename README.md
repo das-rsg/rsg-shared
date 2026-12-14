@@ -106,6 +106,28 @@ export const config = {
 - **Unbekannter `CSP_MODE`** (Tippfehler) fällt mit einer Warnung im Log auf `report` zurück.
 - **Safari/iPad:** Report-Only ohne `report-to` wertet WebKit nicht aus, Verstöße erscheinen dort nicht in der Konsole. Den Beobachtungsmodus deshalb in Chrome mit offenen DevTools prüfen. Einen öffentlichen Report-Endpunkt gibt es bewusst nicht (unauthentifiziert, Log-Flut).
 
+## Zentrale Lehrerliste (ab v0.6.0)
+
+Kürzel ↔ Lehrkraft für alle Apps. Das Portal stellt die SchILD-Liste (`Kürzel;Nachname;Vorname;E-Mail`) über die interne Schnittstelle `/api/intern/lehrer` bereit. Sie ist nur im Docker-Netz erreichbar und wird von außen per Caddy gesperrt. Apps halten keine eigene Kürzelliste mehr.
+
+```ts
+import { lehrkraftZuEmail, lehrkraftZuKuerzel, bekannteKuerzel, LehrerlisteNichtVerfuegbar } from "rsg-shared/lehrerliste";
+
+try {
+  const ich = await lehrkraftZuEmail(session.user.email); // { kuerzel, nachname, vorname, email } | null
+} catch (e) {
+  if (!(e instanceof LehrerlisteNichtVerfuegbar)) throw e;
+  // ohne zentrale Liste weitermachen, z.B. Kürzel selbst eingeben lassen
+}
+```
+
+- **Nur auf dem Server** verwenden (Server Actions, Route Handler, Server-Komponenten). Das Token darf nie in den Browser.
+- **Umgebung:** `LEHRERLISTE_TOKEN` (dasselbe wie im Portal, mindestens 32 Zeichen). Optional `LEHRERLISTE_URL`, Standard `http://webapps-portal:3000/api/intern/lehrer`.
+- **Token-Vergabe:** Eine App bekommt das Token erst, wenn sie die Liste nutzt, und erst nach Abnahme durch Security.
+- **Eingaben:** Ungültige Eingaben (Objekte, `undefined`, falsches Format) ergeben `null`, ohne dass eine Anfrage rausgeht.
+- **Zwischenspeicher:** Antworten bleiben 5 Minuten im Speicher.
+- **Doppelkürzel** (`XXX/YYY`) zerlegt die App selbst und prüft jedes Kürzel einzeln.
+
 ## Login-Dienst wechseln
 
 | `AUTH_PROVIDER` | Dienst | Variablen |

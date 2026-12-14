@@ -1,6 +1,6 @@
 {
   "name": "rsg-shared",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Gemeinsame Bausteine der RSG-Web-Apps: Design, Rollen, Login",
   "private": true,
   "type": "module",
@@ -14,7 +14,8 @@
     "./portal-link": "./src/PortalLink.tsx",
     "./test-banner": "./src/TestBanner.tsx",
     "./theme.css": "./src/theme.css",
-    "./portal-link.css": "./src/portal-link.css"
+    "./portal-link.css": "./src/portal-link.css",
+    "./lehrerliste": "./src/lehrerliste.ts"
   },
   "bin": {
     "rsg-csp-check": "scripts/csp-check.mjs"
